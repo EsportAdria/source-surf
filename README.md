@@ -1,3 +1,14 @@
+> Private copy of [shavit's bhoptimer](https://github.com/shavitush/bhoptimer) (GPL-3.0) for the EsportAdria panel. All credit for the timer goes to shavit and its contributors. The zones in `addons/sourcemod/data/surf-zones` come from [SurfTimer](https://github.com/surftimer/SurfTimer) (GPL-3.0) and the people who zoned those maps.
+>
+> Changes here:
+> - set up for surf on CS:GO and CS:S: surf styles, surf server settings and no damage between players
+> - zones for 716 surf maps are included and used when a map has no zones of its own; zones made on the server always win
+> - zones that hang on a trigger the map does not have are left out
+> - every setting is in `addons/sourcemod/configs/surf_settings.cfg`, which the panel writes, and is applied on each map start
+> - the map vote uses the server's map rotation, and never picks an empty line when nobody votes
+> - player addresses are not saved
+> - `tools/convert-zones.py` makes the zone files, `scripts/build-release.sh` builds the release zips
+
 [![Discord server](https://discordapp.com/api/guilds/389675819959844865/widget.png?style=shield)](https://discord.gg/jyA9q5k)
 
 ### RECOMPILE ALL YOUR PLUGINS THAT USE `#include <shavit>` OR STUFF WILL BREAK

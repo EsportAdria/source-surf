@@ -319,10 +319,8 @@ methodmap Convar < ConVar
 
 	public static void AutoExecConfig(const char[] fileName = "", const char[] folder = "sourcemod", const bool clearWhenDone = true)
 	{
-		if(Convar.CreateConfig(fileName, folder, clearWhenDone))
-		{
-			AutoExecConfig(false, fileName, folder);
-		}
+		// configs/surf_settings.cfg is the only place for settings here, so no cfg files are made or run.
+		#pragma unused fileName, folder, clearWhenDone
 	}
 
 	public void Close()

@@ -1,0 +1,41 @@
+#include <sourcemod>
+#include <shavit/core>
+#include <panel_settings>
+
+#pragma newdecls required
+#pragma semicolon 1
+
+public Plugin myinfo = {
+	name = "Surf: settings",
+	author = "EsportAdria",
+	description = "Applies configs/surf_settings.cfg to the surf timer",
+	version = "1.0.0",
+	url = "https://github.com/EsportAdria/source-surf"
+};
+
+ConVar g_AirAccelerate;
+
+public void OnPluginStart() {
+	g_AirAccelerate = CreateConVar("surf_airaccelerate", "150", "Air acceleration for every surf style", _, true, 1.0, true, 10000.0);
+}
+
+public void OnMapStart() {
+	ApplySettings();
+}
+
+public void OnAutoConfigsBuffered() {
+	ApplySettings();
+	ServerCommand("exec sourcemod/surf/surf_game.cfg");
+}
+
+// The timer loads its styles in its own OnMapStart, which can run before ours.
+public void Shavit_OnStyleConfigLoaded(int styles) {
+	ApplySettings();
+	for (int style = 0; style < styles; style++) {
+		Shavit_SetStyleSettingFloat(style, "airaccelerate", g_AirAccelerate.FloatValue);
+	}
+}
+
+static void ApplySettings() {
+	PanelSettings_Read("surf_settings.cfg", PanelSettings_Set);
+}
