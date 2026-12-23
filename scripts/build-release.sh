@@ -28,6 +28,7 @@ for game in csgo css; do
   cp gamedata/* "$base/gamedata/"
   cp translations/shavit-{common,core,hud,misc,stats,wr,zones}.phrases.txt "$base/translations/"
   cp -r data/surf-zones "$base/data/"
+  cp "$root/README.md" "$base/scripting/"  # says where the zones come from
   find "$tree" -exec touch -d "@$(git -C "$root" log -1 --format=%ct)" {} +
   zip=$out/$game-surf-$version.zip; rm -f "$zip"
   (cd "$tree" && find addons cfg -type f | LC_ALL=C sort | zip -q -X "$zip" -@)

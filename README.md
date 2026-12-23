@@ -2,7 +2,7 @@
 >
 > Changes here:
 > - set up for surf on CS:GO and CS:S: surf styles, surf server settings and no damage between players
-> - zones for 716 surf maps are included and used when a map has no zones of its own; zones made on the server always win
+> - zones for 716 surf maps are included; a map without zones gets them saved as its own on its first load, from then on `!zones` and `!editzone` work on them as usual and `!deleteallzones` brings the included ones back on the next load
 > - zones that hang on a trigger the map does not have are left out
 > - every setting is in `addons/sourcemod/configs/surf_settings.cfg`, which the panel writes, and is applied on each map start
 > - the map vote uses the server's map rotation, and never picks an empty line when nobody votes

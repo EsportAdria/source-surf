@@ -108,6 +108,7 @@ bool gB_InsideZoneID[MAXPLAYERS+1][MAX_ZONES];
 zone_settings_t gA_ZoneSettings[ZONETYPES_SIZE][TRACKS_SIZE];
 zone_cache_t gA_ZoneCache[MAX_ZONES]; // Vectors will not be inside this array.
 int gI_MapZones = 0;
+int gI_ZoneLoads; // counts up when the zones are thrown away, so late answers can tell
 float gV_MapZones_Visual[MAX_ZONES][8][3];
 float gV_ZoneCenter[MAX_ZONES][3];
 int gI_HighestStage[TRACKS_SIZE];
@@ -1607,6 +1608,7 @@ void UnloadZones()
 	}
 
 	gI_MapZones = 0;
+	gI_ZoneLoads++;
 
 	int empty_tracks[TRACKS_SIZE];
 	bool empty_InsideZoneID[MAX_ZONES];
@@ -1667,25 +1669,27 @@ void RecalcHighestStage()
 	}
 }
 
-void RefreshZones()
+void RefreshZones(bool importShipped = true)
 {
 	char sQuery[512];
 	FormatEx(sQuery, 512,
 		"SELECT type, corner1_x, corner1_y, corner1_z, corner2_x, corner2_y, corner2_z, destination_x, destination_y, destination_z, track, %s, flags, data, form, target FROM %smapzones WHERE map = '%s';",
 		(gI_Driver != Driver_sqlite)? "id":"rowid", gS_MySQLPrefix, gS_Map);
 
-	QueryLog(gH_SQL, SQL_RefreshZones_Callback, sQuery, 0, DBPrio_High);
+	QueryLog(gH_SQL, SQL_RefreshZones_Callback, sQuery, importShipped, DBPrio_High);
 }
 
 #include <shavit/shipped-zones.sp>
 
-public void SQL_RefreshZones_Callback(Database db, DBResultSet results, const char[] error, any data)
+public void SQL_RefreshZones_Callback(Database db, DBResultSet results, const char[] error, bool importShipped)
 {
 	if(results == null)
 	{
 		LogError("Timer (zone refresh) SQL query failed. Reason: %s", error);
 		return;
 	}
+
+	bool hasZones = false;
 
 	while(results.FetchRow())
 	{
@@ -1702,6 +1706,8 @@ public void SQL_RefreshZones_Callback(Database db, DBResultSet results, const ch
 			gF_CustomSpawn[track] = destination;
 			continue;
 		}
+
+		hasZones = true;
 
 		zone_cache_t cache;
 		cache.iEntity = -1;
@@ -1737,7 +1743,10 @@ public void SQL_RefreshZones_Callback(Database db, DBResultSet results, const ch
 		Shavit_AddZone(cache);
 	}
 
-	AddShippedZones();
+	if (importShipped && !hasZones)
+	{
+		ImportShippedZones();
+	}
 
 #if 0
 	if (!gB_InsertedPrebuiltZones)

@@ -6,9 +6,10 @@
 #endif
 #define _shavit_shipped_zones_included
 
-// Called once the server's own zones are in. A shipped zone is only added when the
-// map has no zone of that kind yet, so zones made with !zones always win.
-void AddShippedZones()
+// Saves the shipped zones of this map as the server's own and loads those. Only for a map
+// without any zones, so what admins make, change or delete with !zones stays. After
+// !deleteallzones the shipped zones are back on the next load of the map.
+void ImportShippedZones()
 {
 	char path[PLATFORM_MAX_PATH];
 	BuildPath(Path_SM, path, sizeof(path), "data/surf-zones/%s.txt", gS_Map);
@@ -19,8 +20,9 @@ void AddShippedZones()
 		return;
 	}
 
-	int existing = gI_MapZones;
-	int added = 0;
+	ArrayList zones = new ArrayList(sizeof(zone_cache_t));
+	bool hasStart[TRACKS_SIZE];
+	bool hasEnd[TRACKS_SIZE];
 	int missing = 0;
 	char line[256];
 
@@ -30,18 +32,16 @@ void AddShippedZones()
 
 		char part[10][64];
 		int parts = ExplodeString(line, " ", part, sizeof(part), sizeof(part[]), true);
-		if (parts < 9)
+		int track = parts < 9 ? -1 : StringToInt(part[1]);
+		if (track < 0 || track >= TRACKS_SIZE)
 		{
 			continue;
 		}
 
 		zone_cache_t cache;
 		cache.iType = StringToInt(part[0]);
-		cache.iTrack = StringToInt(part[1]);
+		cache.iTrack = track;
 		cache.iData = StringToInt(part[2]);
-		cache.iEntity = -1;
-		cache.iDatabaseID = -1;
-		cache.sSource = "shipped";
 
 		for (int i = 0; i < 3; i++)
 		{
@@ -53,34 +53,97 @@ void AddShippedZones()
 		{
 			cache.iForm = ZoneForm_trigger_multiple;
 			strcopy(cache.sTarget, sizeof(cache.sTarget), part[9]);
+
+			// A trigger from another build of the map: its search would run every frame.
+			int trigger = FindTrigger(cache.sTarget);
+			if (trigger == -1)
+			{
+				missing++;
+				continue;
+			}
+
+			// Teleports to the zone need its place.
+			float origin[3];
+			GetEntPropVector(trigger, Prop_Send, "m_vecOrigin", origin);
+			GetEntPropVector(trigger, Prop_Send, "m_vecMins", cache.fCorner1);
+			GetEntPropVector(trigger, Prop_Send, "m_vecMaxs", cache.fCorner2);
+			origin[2] += 1.0; // so you don't get stuck in the ground
+			AddVectors(origin, cache.fCorner1, cache.fCorner1);
+			AddVectors(origin, cache.fCorner2, cache.fCorner2);
 		}
 		else
 		{
 			cache.iForm = ZoneForm_Box;
 		}
 
-		// A trigger from another build of the map: its search would run every frame.
-		if (cache.iForm == ZoneForm_trigger_multiple && !HasTrigger(cache.sTarget))
+		hasStart[track] = hasStart[track] || cache.iType == Zone_Start;
+		hasEnd[track] = hasEnd[track] || cache.iType == Zone_End;
+		zones.PushArray(cache);
+	}
+	delete file;
+
+	// Idempotent, in case the map's zones are loaded twice in a row.
+	Transaction trans = new Transaction();
+	char query[1024];
+	FormatEx(query, sizeof(query), "DELETE FROM %smapzones WHERE map = '%s' AND type != %d;", gS_MySQLPrefix, gS_Map, Zone_CustomSpawn);
+	AddQueryLog(trans, query);
+
+	int added = 0;
+	for (int i = 0; i < zones.Length; i++)
+	{
+		zone_cache_t cache;
+		zones.GetArray(i, cache);
+
+		// A route nobody can start or finish.
+		if (!hasStart[cache.iTrack] || !hasEnd[cache.iTrack])
 		{
 			missing++;
 			continue;
 		}
 
-		if (!HasZoneLike(cache, existing) && Shavit_AddZone(cache) != -1)
-		{
-			added++;
-		}
+		char target[sizeof(cache.sTarget) * 2 + 1];
+		gH_SQL.Escape(cache.sTarget, target, sizeof(target));
+		FormatEx(query, sizeof(query),
+			"INSERT INTO %smapzones (map, type, corner1_x, corner1_y, corner1_z, corner2_x, corner2_y, corner2_z, \
+			destination_x, destination_y, destination_z, track, flags, data, form, target) \
+			VALUES ('%s', %d, %f, %f, %f, %f, %f, %f, 0.0, 0.0, 0.0, %d, 0, %d, %d, '%s');",
+			gS_MySQLPrefix, gS_Map, cache.iType, EXPAND_VECTOR(cache.fCorner1), EXPAND_VECTOR(cache.fCorner2),
+			cache.iTrack, cache.iData, cache.iForm, target);
+		AddQueryLog(trans, query);
+		added++;
 	}
+	delete zones;
 
-	delete file;
-	PrintToServer("[Surf] %s: %d shipped zones, %d of its own.", gS_Map, added, existing);
 	if (missing > 0)
 	{
-		PrintToServer("[Surf] %s: %d shipped zones left out, this build of the map does not have their triggers.", gS_Map, missing);
+		PrintToServer("[Surf] %s: %d shipped zones left out, this build of the map does not have all the triggers.", gS_Map, missing);
+	}
+
+	if (added == 0)
+	{
+		delete trans;
+		return;
+	}
+
+	PrintToServer("[Surf] %s: %d shipped zones added.", gS_Map, added);
+	gH_SQL.Execute(trans, Trans_ImportShippedZones, Trans_ImportShippedZonesFailed, gI_ZoneLoads, DBPrio_High);
+}
+
+public void Trans_ImportShippedZones(Database db, any load, int numQueries, DBResultSet[] results, any[] queryData)
+{
+	// The map changed or its zones were loaded again in the meantime.
+	if (load == gI_ZoneLoads && gI_MapZones == 0)
+	{
+		RefreshZones(false);
 	}
 }
 
-static bool HasTrigger(const char[] name)
+public void Trans_ImportShippedZonesFailed(Database db, any load, int numQueries, const char[] error, int failIndex, any[] queryData)
+{
+	LogError("Saving the shipped zones failed at query %d: %s", failIndex, error);
+}
+
+static int FindTrigger(const char[] name)
 {
 	int entity = -1;
 	char targetname[64];
@@ -90,23 +153,9 @@ static bool HasTrigger(const char[] name)
 		GetEntPropString(entity, Prop_Data, "m_iName", targetname, sizeof(targetname));
 		if (StrEqual(targetname, name))
 		{
-			return true;
+			return entity;
 		}
 	}
 
-	return false;
-}
-
-static bool HasZoneLike(zone_cache_t cache, int count)
-{
-	for (int i = 0; i < count; i++)
-	{
-		if (gA_ZoneCache[i].iType == cache.iType && gA_ZoneCache[i].iTrack == cache.iTrack
-			&& (cache.iType != Zone_Stage || gA_ZoneCache[i].iData == cache.iData))
-		{
-			return true;
-		}
-	}
-
-	return false;
+	return -1;
 }
