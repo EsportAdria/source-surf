@@ -1,0 +1,2 @@
+0 0 0 0 0 0 0 0 0 sacred_this_is_startzone
+1 0 0 0 0 0 0 0 0 sacred_end_map_here

@@ -1,0 +1,9 @@
+0 0 0 0 0 0 0 0 0 Stage1_start_trigger
+1 0 0 0 0 0 0 0 0 map_end_trigger
+12 0 2 0 0 0 0 0 0 Stage2_start_trigger
+12 0 3 0 0 0 0 0 0 Stage3_start_trigger
+12 0 4 0 0 0 0 0 0 Stage4_start_trigger
+12 0 5 0 0 0 0 0 0 Stage5_start_trigger
+12 0 6 0 0 0 0 0 0 Stage6_start_trigger
+0 1 0 0 0 0 0 0 0 bonus1_start_trigger
+1 1 0 0 0 0 0 0 0 bonus1_end_trigger

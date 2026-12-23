@@ -1,0 +1,6 @@
+0 0 0 9296 13367 7506 10167 13777 7811 map_start
+1 0 0 0 0 0 0 0 0 map_end
+0 1 0 9296 13367 7507 10167 13777 7812 bonus1_startzone
+1 1 0 0 0 0 0 0 0 bonus1_endzone
+0 2 0 0 0 0 0 0 0 bonus2_startzone
+1 2 0 0 0 0 0 0 0 bonus2_endzone

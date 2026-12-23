@@ -1,0 +1,6 @@
+0 0 0 0 0 0 0 0 0 zone_map_start
+1 0 0 0 0 0 0 0 0 zone_map_end
+0 1 0 0 0 0 0 0 0 zone_b1_start
+1 1 0 0 0 0 0 0 0 zone_b1_end
+0 2 0 0 0 0 0 0 0 zone_b2_start
+1 2 0 0 0 0 0 0 0 zone_b2_end

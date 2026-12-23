@@ -1,0 +1,12 @@
+0 0 0 0 0 0 0 0 0 zone_s1_start
+1 0 0 0 0 0 0 0 0 zone_map_end
+12 0 2 0 0 0 0 0 0 zone_s2_start
+12 0 3 0 0 0 0 0 0 zone_s3_start
+12 0 4 0 0 0 0 0 0 zone_s4_start
+12 0 5 0 0 0 0 0 0 zone_s5_start
+12 0 6 0 0 0 0 0 0 zone_s6_start
+12 0 7 0 0 0 0 0 0 zone_s7_start
+12 0 8 0 0 0 0 0 0 zone_s8_start
+12 0 9 0 0 0 0 0 0 zone_s9_start
+12 0 10 0 0 0 0 0 0 zone_s10_start
+12 0 11 0 0 0 0 0 0 zone_s11_start

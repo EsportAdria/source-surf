@@ -1,0 +1,10 @@
+0 0 0 0 0 0 0 0 0 z_mapstart
+1 0 0 0 0 0 0 0 0 z_mapend
+0 1 0 0 0 0 0 0 0 z_phurixstart
+1 1 0 0 0 0 0 0 0 z_phurixend
+0 2 0 0 0 0 0 0 0 z_doinkstart
+1 2 0 0 0 0 0 0 0 z_doinkend
+0 3 0 0 0 0 0 0 0 z_juxtapostart
+1 3 0 0 0 0 0 0 0 z_juxtapoend
+0 4 0 0 0 0 0 0 0 z_beetlestart
+1 4 0 0 0 0 0 0 0 z_beetleend

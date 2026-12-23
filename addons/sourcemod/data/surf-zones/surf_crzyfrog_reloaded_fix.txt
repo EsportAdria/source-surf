@@ -1,0 +1,4 @@
+0 0 0 0 0 0 0 0 0 stage1_start
+1 0 0 0 0 0 0 0 0 stage3_end
+12 0 2 0 0 0 0 0 0 stage2_start
+12 0 3 0 0 0 0 0 0 stage3_start

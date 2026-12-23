@@ -1,0 +1,6 @@
+0 0 0 0 0 0 0 0 0 start_zone
+1 0 0 0 0 0 0 0 0 end_zone
+0 1 0 0 0 0 0 0 0 bonus1_start
+1 1 0 0 0 0 0 0 0 bonus1_end
+0 2 0 0 0 0 0 0 0 bonus2_start
+1 2 0 0 0 0 0 0 0 bonus2_end
