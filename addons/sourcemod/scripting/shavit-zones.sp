@@ -1669,20 +1669,26 @@ void RecalcHighestStage()
 	}
 }
 
-void RefreshZones(bool importShipped = true)
+void RefreshZones()
 {
 	char sQuery[512];
 	FormatEx(sQuery, 512,
 		"SELECT type, corner1_x, corner1_y, corner1_z, corner2_x, corner2_y, corner2_z, destination_x, destination_y, destination_z, track, %s, flags, data, form, target FROM %smapzones WHERE map = '%s';",
 		(gI_Driver != Driver_sqlite)? "id":"rowid", gS_MySQLPrefix, gS_Map);
 
-	QueryLog(gH_SQL, SQL_RefreshZones_Callback, sQuery, importShipped, DBPrio_High);
+	QueryLog(gH_SQL, SQL_RefreshZones_Callback, sQuery, gI_ZoneLoads, DBPrio_High);
 }
 
 #include <shavit/shipped-zones.sp>
 
-public void SQL_RefreshZones_Callback(Database db, DBResultSet results, const char[] error, bool importShipped)
+public void SQL_RefreshZones_Callback(Database db, DBResultSet results, const char[] error, any load)
 {
+	// An answer for the previous map.
+	if (load != gI_ZoneLoads)
+	{
+		return;
+	}
+
 	if(results == null)
 	{
 		LogError("Timer (zone refresh) SQL query failed. Reason: %s", error);
@@ -1743,7 +1749,8 @@ public void SQL_RefreshZones_Callback(Database db, DBResultSet results, const ch
 		Shavit_AddZone(cache);
 	}
 
-	if (importShipped && !hasZones)
+	// Zones built into the map, or one an admin just made, win over the shipped ones.
+	if (!hasZones && gI_MapZones == 0)
 	{
 		ImportShippedZones();
 	}

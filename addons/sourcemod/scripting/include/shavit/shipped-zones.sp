@@ -11,6 +11,13 @@
 // !deleteallzones the shipped zones are back on the next load of the map.
 void ImportShippedZones()
 {
+	static int importedLoad;
+	if (importedLoad == gI_ZoneLoads)
+	{
+		return;
+	}
+	importedLoad = gI_ZoneLoads;
+
 	char path[PLATFORM_MAX_PATH];
 	BuildPath(Path_SM, path, sizeof(path), "data/surf-zones/%s.txt", gS_Map);
 
@@ -63,13 +70,9 @@ void ImportShippedZones()
 			}
 
 			// Teleports to the zone need its place.
-			float origin[3];
-			GetEntPropVector(trigger, Prop_Send, "m_vecOrigin", origin);
-			GetEntPropVector(trigger, Prop_Send, "m_vecMins", cache.fCorner1);
-			GetEntPropVector(trigger, Prop_Send, "m_vecMaxs", cache.fCorner2);
-			origin[2] += 1.0; // so you don't get stuck in the ground
-			AddVectors(origin, cache.fCorner1, cache.fCorner1);
-			AddVectors(origin, cache.fCorner2, cache.fCorner2);
+			GetTriggerBox(trigger, cache.fCorner1, cache.fCorner2);
+			cache.fCorner1[2] += 1.0; // so you don't get stuck in the ground
+			cache.fCorner2[2] += 1.0;
 		}
 		else
 		{
@@ -82,11 +85,8 @@ void ImportShippedZones()
 	}
 	delete file;
 
-	// Idempotent, in case the map's zones are loaded twice in a row.
 	Transaction trans = new Transaction();
 	char query[1024];
-	FormatEx(query, sizeof(query), "DELETE FROM %smapzones WHERE map = '%s' AND type != %d;", gS_MySQLPrefix, gS_Map, Zone_CustomSpawn);
-	AddQueryLog(trans, query);
 
 	int added = 0;
 	for (int i = 0; i < zones.Length; i++)
@@ -134,13 +134,37 @@ public void Trans_ImportShippedZones(Database db, any load, int numQueries, DBRe
 	// The map changed or its zones were loaded again in the meantime.
 	if (load == gI_ZoneLoads && gI_MapZones == 0)
 	{
-		RefreshZones(false);
+		RefreshZones();
 	}
 }
 
 public void Trans_ImportShippedZonesFailed(Database db, any load, int numQueries, const char[] error, int failIndex, any[] queryData)
 {
 	LogError("Saving the shipped zones failed at query %d: %s", failIndex, error);
+}
+
+// The box around a trigger in the world, also when the map turned it.
+static void GetTriggerBox(int trigger, float low[3], float high[3])
+{
+	float origin[3], angles[3], mins[3], maxs[3], axis[3][3];
+	GetEntPropVector(trigger, Prop_Data, "m_vecAbsOrigin", origin);
+	GetEntPropVector(trigger, Prop_Data, "m_angAbsRotation", angles);
+	GetEntPropVector(trigger, Prop_Send, "m_vecMins", mins);
+	GetEntPropVector(trigger, Prop_Send, "m_vecMaxs", maxs);
+	GetAngleVectors(angles, axis[0], axis[1], axis[2]);
+	NegateVector(axis[1]); // the second axis points left
+
+	for (int i = 0; i < 3; i++)
+	{
+		low[i] = high[i] = origin[i];
+		for (int j = 0; j < 3; j++)
+		{
+			float a = axis[j][i] * mins[j];
+			float b = axis[j][i] * maxs[j];
+			low[i] += a < b ? a : b;
+			high[i] += a < b ? b : a;
+		}
+	}
 }
 
 static int FindTrigger(const char[] name)
