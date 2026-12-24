@@ -17,6 +17,15 @@ ConVar g_AirAccelerate;
 
 public void OnPluginStart() {
 	g_AirAccelerate = CreateConVar("surf_airaccelerate", "150", "Air acceleration for every surf style", _, true, 1.0, true, 10000.0);
+
+	if (GetEngineVersion() == Engine_CSGO) {
+		HookEvent("round_start", Event_RoundStart, EventHookMode_PostNoCopy);
+	}
+}
+
+// A match restart turns sv_full_alltalk off again.
+public void Event_RoundStart(Event event, const char[] name, bool dontBroadcast) {
+	ServerCommand("exec sourcemod/surf/surf_game_csgo.cfg");
 }
 
 public void OnMapStart() {
