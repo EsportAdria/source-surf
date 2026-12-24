@@ -26,6 +26,9 @@ public void OnMapStart() {
 public void OnAutoConfigsBuffered() {
 	ApplySettings();
 	ServerCommand("exec sourcemod/surf/surf_game.cfg");
+	if (GetEngineVersion() == Engine_CSGO) {
+		ServerCommand("exec sourcemod/surf/surf_game_csgo.cfg");
+	}
 }
 
 // The timer loads its styles in its own OnMapStart, which can run before ours.

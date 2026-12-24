@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Builds the release zips that CS:GO and CS:S servers install from the panel.
+# Both zips hold the same files: a node that serves both games unpacks them over each other.
 # Usage: scripts/build-release.sh <sourcemod dir> <version> <output dir>
 # <sourcemod dir> is addons/sourcemod of a SourceMod 1.12 package.
 set -euo pipefail
@@ -16,11 +17,10 @@ for game in csgo css; do
       strict=(); [ "$plugin" = surf_setup ] && strict=(-E)  # the timer has warnings of its own
       "$sm/scripting/spcomp64" "$plugin.sp" "${strict[@]}" -i include -i . -i "$sm/scripting/include" -o "$base/plugins/$plugin.smx"
     done)
-    cat "$root/cfg/sourcemod/surf/surf_game.cfg" "$root/cfg/sourcemod/surf/surf_game_csgo.cfg" >"$tree/cfg/sourcemod/surf/surf_game.cfg"
   else
     cp "$stage"/csgo/addons/sourcemod/plugins/*.smx "$base/plugins/"
-    cp "$root/cfg/sourcemod/surf/surf_game.cfg" "$tree/cfg/sourcemod/surf/"
   fi
+  cp "$root"/cfg/sourcemod/surf/*.cfg "$tree/cfg/sourcemod/surf/"
   for plugin in "${plugins[@]/#/shavit-}" surf_setup; do cp "scripting/$plugin.sp" "$base/scripting/"; done
   cp -r scripting/include "$base/scripting/"
   cp "$root/LICENSE" "$base/scripting/"
