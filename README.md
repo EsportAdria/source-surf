@@ -1,4 +1,4 @@
-> Private copy of [shavit's bhoptimer](https://github.com/shavitush/bhoptimer) (GPL-3.0) for the EsportAdria panel. All credit for the timer goes to shavit and its contributors. The zones in `addons/sourcemod/data/surf-zones` come from [SurfTimer](https://github.com/surftimer/SurfTimer) (GPL-3.0) and the people who zoned those maps.
+> Changed copy of [shavit's bhoptimer](https://github.com/shavitush/bhoptimer) (GPL-3.0), made for servers run from a 5Stack panel. All credit for the timer goes to shavit and its contributors. The zones in `addons/sourcemod/data/surf-zones` come from [SurfTimer](https://github.com/surftimer/SurfTimer) (GPL-3.0) and the people who zoned those maps.
 >
 > Changes here:
 > - set up for surf on CS:GO and CS:S: surf styles, surf server settings and no damage between players
